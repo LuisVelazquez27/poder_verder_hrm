@@ -1,0 +1,26 @@
+@startuml
+actor "Supervisor / Gerente" as admin
+participant "Frontend\n(React Dashboard)" as front
+participant "API Backend\n(Node+Express)" as api
+database "Base de Datos\n(MySQL)" as db
+
+admin -> front: Llena formulario de nueva tarea y selecciona Cuadrilla
+front -> api: POST /api/tareas \n{ titulo, descripcion, id_empleados[] }
+activate api
+api -> api: Middleware: Validar Rol (Solo Admin/Supervisor)
+api -> db: INSERT INTO tareas
+activate db
+db --> api: Retorna id_tarea
+deactivate db
+
+loop Por cada empleado en la cuadrilla
+    api -> db: INSERT INTO asignaciones_tareas \n(id_tarea, id_empleado)
+    activate db
+    db --> api: Confirmación
+    deactivate db
+end
+
+api --> front: Respuesta 201 Created
+deactivate api
+front --> admin: Muestra notificación: "Tarea asignada a la cuadrilla"
+@enduml

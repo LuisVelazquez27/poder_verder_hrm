@@ -1,0 +1,16 @@
+@startuml
+hide empty description
+skinparam state {
+  BackgroundColor LightBlue
+  BorderColor DarkBlue
+}
+
+[*] --> Pendiente : El Supervisor crea la tarea
+
+Pendiente --> En_Proceso : La Cuadrilla de jardinería inicia la labor
+En_Proceso --> Pendiente : Se pausa (ej. falta de material o lluvia)
+
+En_Proceso --> Finalizada : La Cuadrilla marca el trabajo como terminado
+
+Finalizada --> [*] : El sistema registra horas trabajadas y rendimiento en 'productividad'
+@enduml

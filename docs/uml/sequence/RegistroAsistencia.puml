@@ -1,0 +1,19 @@
+@startuml
+        skinparam maxMessageSize 150
+actor "Empleado Operativo" as emp
+participant "Frontend\n(React)" as front
+participant "API Backend\n(Node+Express)" as api
+database "Base de Datos\n(MySQL)" as db
+
+emp -> front: Clic en "Registrar Entrada/Salida"
+front -> api: POST /api/asistencias \n{ id_empleado, hora, ubicacion }
+activate api
+api -> api: Middleware: Validar Token (JWT)
+api -> db: INSERT / UPDATE en tabla 'asistencias'
+activate db
+db --> api: Confirmación de registro
+deactivate db
+api --> front: Respuesta 200 OK (Mensaje de éxito)
+deactivate api
+front --> emp: Muestra alerta: "Asistencia registrada correctamente"
+@enduml

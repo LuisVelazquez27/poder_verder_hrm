@@ -1,0 +1,15 @@
+@startuml
+hide empty description
+skinparam state {
+  BackgroundColor LightGreen
+  BorderColor DarkGreen
+}
+
+[*] --> Pendiente : Empleado envía solicitud digital de permiso
+
+Pendiente --> Aprobado : El Gerente o Director autoriza la solicitud
+Pendiente --> Rechazado : El Gerente o Director deniega la solicitud con un comentario
+
+Aprobado --> [*] : Se registra en el historial de permisos
+Rechazado --> [*] : Se notifica al empleado
+@enduml

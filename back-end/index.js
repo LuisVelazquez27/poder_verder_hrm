@@ -182,6 +182,35 @@ app.put('/api/empleados/:id', async (req, res) => {
     }
 });
 
+app.delete('/api/empleados/:id', async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const checkQuery = 'SELECT * FROM empleados WHERE id_usuario = ?';
+        const [empleados] = await db.query(checkQuery, [id]);
+
+        if(empleados.length === 0 ) {
+            return res.status(404).json({error: "Empleado no encontrado"});
+        }
+
+        if(empleados[0].estado === 'inactivo') {
+            return res.status(400).json({error: "El empleado ya se encuentra dado de baja"});
+        }
+        const deleteQuery = 'UPDATE empleados SET estado = "inactivo" WHERE id_empleado = ?';
+        await db.query(deleteQuery, [id]);
+
+        res.json({
+            mensaje: "Empleado dado de baja exitosamente",
+            id_empleado: id,
+            estado_actual: "inactivo"
+        });
+
+    } catch (error) {
+        console.error("Error al dar de baja al empleado", error);
+        res.status(500).json({error: "No se pudo procesar la baja del empleado", detalle: error.message});  
+    }
+});
+
 // ==========================================
 // INICIAR EL SERVIDOR
 // ==========================================

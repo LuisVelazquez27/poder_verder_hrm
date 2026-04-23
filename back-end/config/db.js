@@ -18,11 +18,11 @@ const db = pool.promise();
 // Probamos la conexión inmediatamente
 db.getConnection()
     .then(connection => {
-        console.log('✅ Conexión exitosa a la base de datos MySQL de Poder Verde');
+        console.log('Conexión exitosa a la base de datos MySQL de Poder Verde');
         connection.release(); // Soltamos la conexión para que no se quede colgada
     })
     .catch(err => {
-        console.error('❌ Error al conectar a la base de datos:', err.message);
+        console.error('Error al conectar a la base de datos:', err.message);
     });
 
 module.exports = db;

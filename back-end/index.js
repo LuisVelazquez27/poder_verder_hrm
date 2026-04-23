@@ -116,6 +116,73 @@ app.post('/api/empleados', async (req, res) => {
 });
 
 // ==========================================
+// RUTA PUT: Actualizar datos de un empleado
+// ==========================================
+app.put('/api/empleados/:id', async (req, res) => {
+    // 1. Extraemos el ID de la URL
+    const { id } = req.params;
+
+    // 2. Extraemos los campos que el usuario quiere actualizar del body
+    // (Ignoramos a propósito id_usuario y fecha_ingreso por seguridad)
+    const { 
+        nombre, apellido, telefono, direccion, fecha_nacimiento, 
+        departamento, puesto, salario, foto_perfil 
+    } = req.body;
+
+    try {
+        // 3. Primero verificamos si el empleado realmente existe
+        const checkQuery = 'SELECT * FROM empleados WHERE id_empleado = ?';
+        const [empleados] = await db.query(checkQuery, [id]);
+
+        if (empleados.length === 0) {
+            return res.status(404).json({ error: "Empleado no encontrado" });
+        }
+
+        // 4. Construimos la consulta UPDATE de forma dinámica
+        const camposParaActualizar = [];
+        const valores = [];
+
+        if (nombre) { camposParaActualizar.push('nombre = ?'); valores.push(nombre); }
+        if (apellido) { camposParaActualizar.push('apellido = ?'); valores.push(apellido); }
+        if (telefono !== undefined) { camposParaActualizar.push('telefono = ?'); valores.push(telefono); }
+        if (direccion !== undefined) { camposParaActualizar.push('direccion = ?'); valores.push(direccion); }
+        if (fecha_nacimiento !== undefined) { camposParaActualizar.push('fecha_nacimiento = ?'); valores.push(fecha_nacimiento); }
+        if (departamento) { camposParaActualizar.push('departamento = ?'); valores.push(departamento); }
+        if (puesto) { camposParaActualizar.push('puesto = ?'); valores.push(puesto); }
+        if (salario) { camposParaActualizar.push('salario = ?'); valores.push(salario); }
+        if (foto_perfil !== undefined) { camposParaActualizar.push('foto_perfil = ?'); valores.push(foto_perfil); }
+
+        // Si no mandaron absolutamente nada válido para actualizar
+        if (camposParaActualizar.length === 0) {
+            return res.status(400).json({ error: "No se enviaron datos válidos para actualizar" });
+        }
+
+        // 5. Agregamos el ID al final de la lista de valores para la condición WHERE
+        valores.push(id);
+
+        // Armamos el query final uniendo los campos con comas
+        const updateQuery = `
+            UPDATE empleados 
+            SET ${camposParaActualizar.join(', ')} 
+            WHERE id_empleado = ?
+        `;
+
+        // 6. Ejecutamos la actualización
+        await db.query(updateQuery, valores);
+
+        // 7. Respondemos con éxito
+        res.json({ 
+            mensaje: "Datos del empleado actualizados con éxito",
+            campos_modificados: camposParaActualizar.length
+        });
+
+    } catch (error) {
+        console.error("Error al actualizar empleado:", error);
+        res.status(500).json({ error: "No se pudo actualizar la información", detalle: error.message });
+    }
+});
+
+// ==========================================
 // INICIAR EL SERVIDOR
 // ==========================================
 const PORT = process.env.PORT || 3000;

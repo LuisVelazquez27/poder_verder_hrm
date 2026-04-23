@@ -1,3 +1,5 @@
+// 1. CARGAR VARIABLES DE ENTORNO PRIMERO QUE NADA
+require('dotenv').config();
 // Importar las librerías necesarias
 const express = require('express');
 const cors = require('cors');
@@ -23,9 +25,6 @@ app.get('/api/status', (req, res) => {
     });
 });
 
-app.get('/test', (req, res) => {
-    res.send('¡El servidor Express está vivo!');
-});
 app.get('/api/db-test', async (req, res) => {
     try {
         // Hacemos una consulta súper básica a MySQL
@@ -41,7 +40,6 @@ app.get('/api/db-test', async (req, res) => {
 
 app.get('/api/empleados', async (req, res) => {
 
-    console.log("hola")
     try {
             // Le pedimos a MySQL que nos traiga todo de la tabla (asegúrate de que tu tabla se llame 'Empleados' o 'empleados')
             const [rows] = await db.query('SELECT * FROM empleados');
@@ -61,6 +59,60 @@ app.get('/api/empleados', async (req, res) => {
                 detalle: error.message 
             });
         }
+});
+
+app.get('/api/empleados/:id', async (req, res) => {
+
+    const { id } = req.params;
+
+    try {
+        const query = 'SELECT * FROM empleados WHERE id_empleado = ?';
+        const [rows] =  await db.query(query, [id]);
+
+        if (rows.length === 0 ) {
+            return res.status(404).json({error: "Empleado no encontrado"});
+        }
+
+        res.json({
+            mensaje: "Empleado encontrado",
+            datos: rows[0]
+        })
+    } catch (error) {
+        console.error("Error al buscar el empleado:", error);
+        res.status(500).json({error: "Error interno del servidor"});
+    }
+
+
+});
+
+// Ruta POST: Crear un nuevo empleado (Alineado al Schema Final)
+app.post('/api/empleados', async (req, res) => {
+    // 1. Extraemos los datos exactos que pide tu base de datos
+    const { id_usuario, nombre, apellido, departamento, puesto, salario, fecha_ingreso } = req.body;
+
+    // 2. Validación estricta
+    if (!id_usuario || !nombre || !apellido || !departamento || !puesto || !salario || !fecha_ingreso) {
+        return res.status(400).json({ error: "Faltan campos obligatorios según el schema" });
+    }
+
+    try {
+        // 3. Insertamos respetando el orden de las columnas
+        const query = `
+            INSERT INTO empleados (id_usuario, nombre, apellido, departamento, puesto, salario, fecha_ingreso) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `;
+        
+        const [result] = await db.query(query, [id_usuario, nombre, apellido, departamento, puesto, salario, fecha_ingreso]);
+
+        res.status(201).json({
+            mensaje: "Empleado registrado con éxito",
+            id_empleado: result.insertId
+        });
+
+    } catch (error) {
+        console.error("Error al insertar empleado:", error);
+        res.status(500).json({ error: "No se pudo registrar al empleado", detalle: error.message });
+    }
 });
 
 // ==========================================
